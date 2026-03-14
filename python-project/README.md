@@ -1,97 +1,150 @@
-# Comp In-Office Coding Evaluation - Python
+# python-project
 
-Welcome to the Python starter project for Comp's coding evaluation!
+## Description
 
-## Getting Started
+A Python-based calendar event management system designed to find available meeting slots across multiple participants' calendars. This project implements a meeting scheduler that reads calendar data from CSV files and identifies common free time slots for scheduling meetings.
 
-### Prerequisites
+## Features
 
-You will need Python 3.8 or higher installed on your machine.
-
-### Setup
-
-1. Install the required dependencies:
-```bash
-pip install -r requirements.txt
-```
-
-2. Install the package in development mode:
-```bash
-pip install -e .
-```
-
-### Running the Application
-
-To execute the app, you can run:
-```bash
-python -m io_comp.app
-```
-
-Or use the installed console script:
-```bash
-Comp-calendar
-```
-
-### Running Tests
-
-To run the tests:
-```bash
-pytest
-```
-
-To run tests with verbose output:
-```bash
-pytest -v
-```
+- **CSV Calendar Data Loading**: Import calendar events from CSV files
+- **Multi-Person Scheduling**: Find available time slots for multiple calendar owners
+- **Flexible Duration Support**: Specify custom meeting durations for slot calculation
+- **Time Slot Management**: Efficient identification of free time windows
+- **Exception Handling**: Custom exception handling for robust error management
+- **Modular Architecture**: Clean separation of concerns with datasources, models, and scheduler components
+- **Comprehensive Testing**: Unit tests included for application validation
 
 ## Project Structure
 
 ```
 python-project/
-├── io_Comp/              # Main application package
-│   ├── __init__.py
-│   └── app.py            # Application entry point
-├── tests/                # Test directory
-│   ├── __init__.py
-│   └── test_app.py       # Unit tests
-├── resources/            # Resources directory
-│   └── calendar.csv      # Example calendar data
-├── requirements.txt      # Python dependencies
-├── setup.py             # Package configuration
-└── README.md            # This file
+├── io_comp/
+│   ├── __init__.py                           # Package initialization
+│   ├── app.py                                # Main application entry point
+│   ├── datasource/
+│   │   ├── __init__.py                       # Datasource module exports
+│   │   ├── calendar_data_source.py           # Abstract base class for data sources
+│   │   └── csv_calendar_data_source.py       # CSV file implementation
+│   ├── exceptions/
+│   │   ├── __init__.py                       # Exceptions module exports
+│   │   └── exceptions.py                     # Custom exception definitions
+│   ├── models/
+│   │   ├── __init__.py                       # Models module exports
+│   │   ├── event.py                          # Event model definition
+│   │   ├── person_calendar.py                # PersonCalendar model definition
+│   │   └── time_slot.py                      # TimeSlot model definition
+│   └── scheduler/
+│       ├── __init__.py                       # Scheduler module exports
+│       └── meeting_scheduler.py              # Core meeting scheduling logic
+├── tests/
+│   ├── __init__.py                           # Tests package initialization
+│   └── test_app.py                           # Application tests
+├── setup.py                                  # Package installation configuration
+└── README.md                                 # This file
 ```
 
-## Your Task
+## Installation
 
-Implement a calendar application that can find available time slots. See the main [README.md](../README.md) in the root directory for complete requirements.
+### Prerequisites
+- Python 3.7 or higher
+- pip (Python package installer)
 
-### Method Signature
+### Setup Instructions
+
+1. **Clone the repository** (if applicable):
+   ```bash
+   git clone <repository-url>
+   cd python-project
+   ```
+
+2. **Install the package**:
+   ```bash
+   pip install -e .
+   ```
+
+3. **Install development dependencies** (if applicable):
+   ```bash
+   pip install -r requirements-dev.txt
+   ```
+
+## Usage
+
+### Running the Application
+
+Execute the main application from the command line:
+
+```bash
+python -m io_comp.app
+```
+
+### Example: Finding Available Meeting Slots
 
 ```python
-from typing import List
-from datetime import time, timedelta
+from io_comp.datasource.csv_calendar_data_source import CSVCalendarDataSource
+from io_comp.scheduler.meeting_scheduler import MeetingScheduler
+from datetime import timedelta
 
-def find_available_slots(person_list: List[str], event_duration: timedelta) -> List[time]:
-    """
-    Find all available time slots for a meeting with the given people and duration.
+# Initialize the data source with a CSV file
+data_source = CSVCalendarDataSource("path/to/calendar.csv")
 
-    Args:
-        person_list: List of person names who should attend the meeting
-        event_duration: Duration of the desired meeting
+# Create a scheduler instance
+scheduler = MeetingScheduler(data_source)
 
-    Returns:
-        List of start times when all persons are available
-    """
-    pass
+# Define participants and meeting duration
+participants = ["Alice", "Jack"]
+meeting_duration = timedelta(hours=1)
+
+# Find available slots
+available_slots = scheduler.find_available_slots(participants, meeting_duration)
+
+# Display results
+for slot in available_slots:
+    print(f"Available from {slot.start} to {slot.end}")
 ```
 
-## Tips
+### CSV Calendar File Format
 
-- The calendar data is available in `resources/calendar.csv`
-- Python's `datetime` module provides useful classes like `time`, `datetime`, and `timedelta`
-- Consider using classes to represent Calendar, Event, Person, etc.
-- Follow PEP 8 style guidelines
-- Write clean, modular, and well-documented code
-- Don't forget to implement 2-3 meaningful tests!
+Ensure your calendar CSV file follows this format:
 
-Good luck!
+```csv
+Person,EventStart,EventEnd
+Alice,09:00,10:00
+Alice,14:00,15:30
+Jack,09:30,10:30
+Jack,13:00,16:00
+```
+
+### Running Tests
+
+Execute the test suite using:
+
+```bash
+python -m pytest tests/
+```
+
+Or run a specific test file:
+
+```bash
+python -m pytest tests/test_app.py -v
+```
+
+## Core Components
+
+### DataSource
+- **CalendarDataSource**: Abstract base class defining the interface for calendar data providers
+- **CSVCalendarDataSource**: Concrete implementation for reading calendar data from CSV files
+
+### Models
+- **Event**: Represents a single calendar event with start and end times
+- **PersonCalendar**: Contains a person's identifier and their associated events
+- **TimeSlot**: Represents a block of available time
+
+### Scheduler
+- **MeetingScheduler**: Main scheduling engine that finds common available time slots across multiple calendars
+
+### Exceptions
+Custom exceptions for handling application-specific errors
+
+## License
+
+This project is provided as-is for educational and professional use. Please refer to your organization's policies for specific licensing requirements.
